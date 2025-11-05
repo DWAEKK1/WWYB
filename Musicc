@@ -1,0 +1,80 @@
+# 🎼 Full Song Sheet PDF with melody + chords + lyrics
+# Requires: pip install music21
+# Also requires MuseScore or LilyPond installed to export PDF
+
+from music21 import stream, note, chord, tempo, meter, clef, expressions, layout, instrument
+
+def create_measure(chord_notes, lyric_text=None):
+    """Create a measure with a melody note (top of chord), chord, and optional lyric."""
+    m = stream.Measure()
+    # Melody note (top note of chord)
+    melody = note.Note(chord_notes[-1])
+    melody.quarterLength = 4
+    if lyric_text:
+        melody.lyric = lyric_text
+    m.append(melody)
+    # Chord symbol (whole note)
+    c = chord.Chord(chord_notes)
+    c.quarterLength = 4
+    m.append(c)
+    return m
+
+# Create score
+score = stream.Score()
+vocal_part = stream.Part()
+vocal_part.id = 'Vocals'
+vocal_part.append(clef.TrebleClef())
+vocal_part.append(meter.TimeSignature('4/4'))
+vocal_part.append(instrument.Piano())
+
+# Sections: (Name, BPM, chord sequence, lyrics)
+sections = [
+    ("Intro", 80, [["E4","G4","B4"],["C4","E4","G4"],["G3","B3","D4"],["D4","F#4","A4"]],
+     ["They say “what’ll you be?”", "“What’s your dream job?”", "하지만 그게 문제야 (hajiman gege munjeya)", "I don’t dream of working"]),
+    
+    ("Verse 1", 80, [["E4"],["C4"],["D4"],["E4"]],
+     ["At 4, I didn’t know", "At 7, I didn’t know", "At 10 and 13, I didn’t know", "15, I’m so 얼마 안 되는 and poor (eolma an doeneun)"]),
+    
+    ("Verse 2", 85, [["E4","G4","B4"],["G3","B3","D4"],["D4","F#4","A4"],["C4","E4","G4"]],
+     ["16, life’s getting serious", "I needa drive a car", "Get a job, 나는 그것을 하고 싶지 않다 (naneun geugeoseul hago sipji anhda)","What are you gonna be?"]),
+    
+    ("Emotional Build", 85, [["A3","C4","E4"],["G3","B3","D4"],["D4","F#4","A4"],["C4","E4","G4"]],
+     ["That’s all they're asking", "Not “are you okay?”", "Not “you can talk to me”", "What are you gonna be? (held out)"]),
+    
+    ("Rap Section", 90, [["E4","G4","B4"],["C4","E4","G4"],["G3","B3","D4"],["D4","F#4","A4"]],
+     ["School was easy until grade 10", "Started failing classes and biting on my pens", "“As long as I get a 70 I’ll be fine”", "That’s what I’d say while I was killing time"]),
+    
+    ("Verse 3", 90, [["F4","A4","C5"],["C4","E4","G4"],["G3","B3","D4"],["A3","C4","E4"]],
+     ["음악은 유일한 것이었다 keeping me alive (eumageun yuilhan geosieotda)", "친구들은 앞으로 나가", "면허 따고, 돈을 벌어", "나만 제자리에, 뒤처진 것 같아"]),
+    
+    ("Pre-Chorus", 90, [["A3","C4","E4"],["G3","B3","D4"],["D4","F#4","A4"],["C4","E4","G4"]],
+     ["엄마는 걱정돼, “넌 뭐 할 거야?” (eommaneun geokjeongdwae)", "But I don’t know, I really don’t know", "I’m tryna find my way,", "길이 어딘지도 몰라 (giri eodinjido molla)"]),
+    
+    ("Chorus", 95, [["E4","G4","B4"],["C4","E4","G4"],["G3","B3","D4"],["D4","F#4","A4"]],
+     ["They say “grow up someday,”", "But someday feels too far", "I’m 16 and still lost in my head", "모든 게 빨리 가, I’m stuck instead (modeun ge bbali ga)"]),
+    
+    ("Bridge", 85, [["A3","C4","E4"],["G3","B3","D4"],["F4","A4","C5"],["C4","E4","G4"]],
+     ["세상이 말해, hurry up, don’t waste time (sesangi malhae)", "But I just wanna breathe, live my line", "꿈이 없다는 게 죄라면 (kkumi eopdaneun ge joeramyeon)", "그럼 난 죄인이겠지, amen (geureom nan joeinigetji)"]),
+    
+    ("Final Chorus", 95, [["E4","G4","B4"],["C4","E4","G4"],["G3","B3","D4"],["D4","F#4","A4"]],
+     ["I’m still 16 and lost in my head", "조금은 나아져, but not there yet (jogeumeun naajyeo)", "They say “you’ll find your dream someday”", "그 말 믿을게, maybe one day (geu mal mideulge)"]),
+    
+    ("Outro", 75, [["E4","G4","B4"],["D4","F#4","A4"],["C4","E4","G4"]],
+     ["They say “what’ll you be?”", "“What’s your dream job?”", "하지만 그게 문제야, I don’t dream of working (hajiman gege munjeya)"]),
+]
+
+for section_name, bpm, chords_list, lyrics in sections:
+    vocal_part.append(expressions.TextExpression(f"{section_name} ({bpm} BPM)"))
+    vocal_part.append(tempo.MetronomeMark(number=bpm))
+    for idx, chord_notes in enumerate(chords_list):
+        lyric_text = lyrics[idx] if idx < len(lyrics) else None
+        m = create_measure(chord_notes, lyric_text)
+        vocal_part.append(m)
+
+score.insert(0, vocal_part)
+score.makeMeasures(inPlace=True)
+score.parts[0].insert(0, layout.StaffGroup([vocal_part], name='Vocals + Chords', symbol='brace'))
+
+# Export as PDF (requires MuseScore / LilyPond)
+score.write('musicxml.pdf', fp='Full_Song_Sheet.pdf')
+print("PDF exported as Full_Song_Sheet.pdf")
